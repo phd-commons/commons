@@ -40,7 +40,7 @@ def verify_claim(claim: str, quote: str) -> list[dict]:
     return [
         {"role": "system", "content": (
             "You are a sceptical verifier. Judge only whether the quote, read on its own, supports the claim exactly "
-            "as stated. Answer with one label, then a colon and one short reason: SUPPORTED, OVERSTATED (the claim "
+            "as stated. Answer with one label and nothing else: SUPPORTED, OVERSTATED (the claim "
             "goes further than the quote) or NOT_SUPPORTED.")},
         {"role": "user", "content": f"<<<CLAIM\n{claim}\nCLAIM>>>\n<<<QUOTE\n{quote}\nQUOTE>>>"},
     ]

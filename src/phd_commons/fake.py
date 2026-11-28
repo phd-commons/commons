@@ -66,7 +66,7 @@ def fake_chat(app: str, messages: list[dict]) -> str:
         return json.dumps([{"claim": s, "quote": s, "page": int(page) if page and page.isdigit() else None,
                             "claim_type": "empirical"} for s in sents])
     if app.startswith("claims/verify"):
-        return "SUPPORTED: the quote states the claim."
+        return "SUPPORTED"
     if app.startswith("claims/link"):
         claim = _between(user, "<<<CLAIM", "CLAIM>>>")
         best = sorted(((_overlap(claim, s), c) for c, s in _props(user)), reverse=True)

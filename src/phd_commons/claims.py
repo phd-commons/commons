@@ -124,10 +124,23 @@ def _verify(router, claim: str, quote: str, s, source_id: int) -> str:
                             source_ids=[source_id], max_tokens=200, temperature=0.0)
     except Exception:  # noqa: BLE001
         return "UNVERIFIED"
+    return _read_verdict(reply)
+
+
+_NOT_SUPPORTED = r"(?:NOT[\s_-]*SUPPORTED|UNSUPPORTED)"
+
+
+def _read_verdict(reply: str) -> str:
+    """Fail closed. SUPPORTED only when the whole reply is that label. A reason can reverse the label in words no
+    pattern will catch, so anything extra goes to the student's review queue."""
     head = reply.strip().upper()
-    for label in ("NOT_SUPPORTED", "OVERSTATED", "SUPPORTED"):
-        if head.startswith(label) or label in head[:40]:
-            return label
+    if re.fullmatch(r"(?:\*\*)?SUPPORTED\.?(?:\*\*)?\.?", head):
+        return "SUPPORTED"
+    head = head.lstrip("*")
+    if re.match(_NOT_SUPPORTED + r"\b", head):
+        return "NOT_SUPPORTED"
+    if re.match(r"OVERSTATED\b", head):
+        return "OVERSTATED"
     return "UNCLEAR"
 
 
