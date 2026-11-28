@@ -29,7 +29,11 @@ def disk_encryption() -> str:
     try:
         if system == "Darwin":
             out = subprocess.run(["fdesetup", "status"], capture_output=True, text=True, timeout=10).stdout
-            return "on" if "On" in out else "off" if "Off" in out else "unknown"
+            # Read the status line only: later lines can name a user, and a name may contain "On".
+            status = out.strip()
+            if status.startswith("FileVault is On."):
+                return "on"
+            return "off" if status.startswith("FileVault is Off") else "unknown"
         if system == "Linux":
             out = subprocess.run(["lsblk", "-o", "TYPE"], capture_output=True, text=True, timeout=10).stdout
             return "on" if "crypt" in out else "unknown"
